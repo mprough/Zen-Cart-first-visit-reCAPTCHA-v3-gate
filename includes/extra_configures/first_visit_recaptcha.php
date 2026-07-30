@@ -25,9 +25,12 @@ define('FVRC_HTTP_TIMEOUT', 8);
 // Use a number of seconds to require a fresh check after that interval.
 define('FVRC_SESSION_TTL', 0);
 
-// If true, matching crawler User-Agents bypass the check. This helps indexing
-// but is not strong authentication because User-Agent strings can be spoofed.
-define('FVRC_EXEMPT_CRAWLERS', false);
+// IMPORTANT: Keep this true on a public store so recognized search crawlers can
+// reach and index catalog pages. The exemption matches User-Agent text, which
+// can be spoofed; use a server/firewall crawler-verification system if stronger
+// validation is required. Do not set this to false merely to make the gate
+// stricter, because doing so can prevent legitimate search-engine crawling.
+define('FVRC_EXEMPT_CRAWLERS', true);
 define(
     'FVRC_CRAWLER_USER_AGENT_REGEX',
     '~(?:Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|Applebot|Slurp)~i'
