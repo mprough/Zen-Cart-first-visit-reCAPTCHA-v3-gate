@@ -1,0 +1,93 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * First-Visit Google reCAPTCHA v3 for Zen Cart
+ *
+ * @author Melanie Prough
+ * @copyright Copyright 2026 Melanie Prough
+ * @license https://www.gnu.org/licenses/old-licenses/gpl-2.0.html GNU GPL v2
+ * @version 1.0.0
+ *
+ * First-visit reCAPTCHA v3 configuration.
+ * Use a reCAPTCHA v3 key pair.
+ */
+define('FVRC_ENABLED', true);
+define('FVRC_PAGE', 'first_visit_recaptcha');
+define('FVRC_ACTION', 'first_visit');
+define('FVRC_SCORE_THRESHOLD', 0.50);
+define('FVRC_CHALLENGE_TIMEOUT', 120);
+define('FVRC_VERIFY_URL', 'https://www.google.com/recaptcha/api/siteverify');
+define('FVRC_HTTP_TIMEOUT', 8);
+
+// 0 keeps approval for the lifetime of the current Zen Cart session.
+// Use a number of seconds to require a fresh check after that interval.
+define('FVRC_SESSION_TTL', 0);
+
+// If true, matching crawler User-Agents bypass the check. This helps indexing
+// but is not strong authentication because User-Agent strings can be spoofed.
+define('FVRC_EXEMPT_CRAWLERS', false);
+define(
+    'FVRC_CRAWLER_USER_AGENT_REGEX',
+    '~(?:Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|Applebot|Slurp)~i'
+);
+
+// Add Zen Cart main_page values used by callbacks, APIs, webhooks, health
+// checks, or payment returns that must never be sent through a browser gate.
+define('FVRC_EXEMPT_PAGES', [
+    FVRC_PAGE,
+    'ajax',
+    'checkout_process',
+    'checkout_payment',
+    'checkout_confirmation',
+    'checkout_success',
+    'ipn_main_handler',
+    'notify',
+]);
+
+// Add root-relative script paths used by external services. Matching is exact
+// or by directory prefix when the configured value ends in "/".
+define('FVRC_EXEMPT_PATHS', [
+    '/ipn_main_handler.php',
+    '/robots.txt',
+    '/sitemap.xml',
+]);
+
+// Create one v3 key pair per hostname in Google's reCAPTCHA console.
+$firstVisitRecaptchaKeys = [
+    [
+        'domain' => 'www.example.com',
+        'siteKey' => 'ENTER_V3_SITE_KEY_HERE',
+        'secretKey' => 'ENTER_V3_SECRET_KEY_HERE',
+    ],
+    // [
+    //     'domain' => 'example.com',
+    //     'siteKey' => 'ENTER_V3_SITE_KEY_HERE',
+    //     'secretKey' => 'ENTER_V3_SECRET_KEY_HERE',
+    // ],
+];
+
+$firstVisitRecaptchaSiteKey = '';
+$firstVisitRecaptchaSecretKey = '';
+
+$firstVisitRecaptchaHost = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+$firstVisitRecaptchaHost = preg_replace('/:\d+$/', '', $firstVisitRecaptchaHost) ?? '';
+
+foreach ($firstVisitRecaptchaKeys as $firstVisitRecaptchaKey) {
+    $configuredDomain = strtolower(trim((string)($firstVisitRecaptchaKey['domain'] ?? '')));
+    if ($configuredDomain === '' || $configuredDomain !== $firstVisitRecaptchaHost) {
+        continue;
+    }
+
+    $firstVisitRecaptchaSiteKey = trim((string)($firstVisitRecaptchaKey['siteKey'] ?? ''));
+    $firstVisitRecaptchaSecretKey = trim((string)($firstVisitRecaptchaKey['secretKey'] ?? ''));
+    break;
+}
+
+unset(
+    $configuredDomain,
+    $firstVisitRecaptchaHost,
+    $firstVisitRecaptchaKey,
+    $firstVisitRecaptchaKeys
+);

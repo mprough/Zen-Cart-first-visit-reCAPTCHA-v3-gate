@@ -1,2 +1,88 @@
-# Zen-Cart-first-visit-reCAPTCHA-v3-gate
-This standalone add-on sends a new catalog session to a short reCAPTCHA v3 browser check. 
+# Zen Cart first-visit reCAPTCHA v3 gate
+
+Compatibility target: Zen Cart 2.x, PHP 8.3 through PHP 8.5.
+
+This standalone add-on sends a new catalog session to a short reCAPTCHA v3 browser check.
+After Google verifies the `first_visit` action and the score meets the configured
+threshold, the result is stored in the Zen Cart session and the visitor is
+returned to the exact catalog URL originally requested. Subsequent catalog
+pages are not checked again during that session.
+
+It does not use, modify, or require any reCAPTCHA v2 plugin or third-party PHP
+library. Server-side verification is performed directly against Google's
+`siteverify` endpoint. The complete add-on is contained in this package.
+
+## Installation
+
+1. Create a reCAPTCHA v3 key pair for the store domain
+   [here](https://www.google.com/recaptcha/admin/create).
+2. Edit:
+   `/includes/extra_configures/first_visit_recaptcha.php`
+3. Replace the sample domain (the `www`/non-`www` form must match the domain
+   registered with Google), site key, and secret key.
+4. Review the exempt page and path lists for payment, webhook, API, monitoring,
+   and shipping integrations used by your store.
+5. Copy the `includes` directory into the catalog root, preserving paths.
+6. Test on a development copy before enabling it on a live store.
+
+To disable the gate immediately, set:
+
+`define('FVRC_ENABLED', false);`
+
+## Uninstallation
+
+1. Set `FVRC_ENABLED` to `false` before removing files.
+2. Remove only the six plugin files listed in the **Files** section below.
+3. Clear any PHP opcode cache used by the server.
+
+The add-on creates no database tables or configuration records, so there is no
+SQL to run and no database data to remove.
+
+## License and authorship
+
+First-Visit Google reCAPTCHA v3 for Zen Cart, version 1.0.0.
+
+Copyright (C) 2026 Melanie Prough.
+
+Licensed under the GNU General Public License version 2. See `LICENSE` for the
+complete license text.
+
+## Important limitations
+
+- This reduces automated initial access; it cannot stop every bot. A bot still
+  reaches PHP to receive the check page, and sophisticated bots can execute
+  JavaScript or obtain acceptable scores.
+- With crawler exemption disabled, search crawlers can be prevented from
+  indexing catalog pages. With crawler exemption enabled, a bot can spoof a
+  crawler User-Agent. This add-on leaves that policy as an explicit setting.
+- reCAPTCHA v3 requires JavaScript and communication with Google.
+- Initial non-exempt POST requests are rejected with HTTP 403 because redirecting
+  a POST would discard its payload. Add legitimate callback endpoints to the
+  exemption list.
+- Start with a score threshold of 0.5, inspect failures, then increase it only
+  if legitimate visitors are not being rejected.
+- The server needs cURL or `allow_url_fopen` so it can submit verification
+  requests to Google over HTTPS.
+
+## Content Security Policy
+
+If the store uses CSP, permit the reCAPTCHA resources required by your selected
+Google endpoint. Common directives include:
+
+`script-src https://www.recaptcha.net https://www.gstatic.com`
+
+`frame-src https://www.recaptcha.net`
+
+`connect-src https://www.recaptcha.net`
+
+Merge these sources into the store's existing policy; do not replace the whole
+policy with the example.
+
+## Files
+
+- `includes/auto_loaders/config.first_visit_recaptcha.php`
+- `includes/extra_configures/first_visit_recaptcha.php`
+- `includes/functions/extra_functions/functions_first_visit_recaptcha.php`
+- `includes/init_includes/init_first_visit_recaptcha.php`
+- `includes/modules/pages/first_visit_recaptcha/header_php.php`
+- `includes/templates/template_default/templates/tpl_first_visit_recaptcha_default.php`
