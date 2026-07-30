@@ -24,6 +24,24 @@ It does not use, modify, or require any reCAPTCHA v2 plugin or third-party PHP
 library. Server-side verification is performed directly against Google's
 `siteverify` endpoint. The complete add-on is contained in this package.
 
+## Search-engine crawling
+
+**Recognized search-engine crawlers bypass the reCAPTCHA gate by default.**
+The supplied configuration sets:
+
+`define('FVRC_EXEMPT_CRAWLERS', true);`
+
+Keep this setting enabled on a public store so Google, Bing, and other listed
+search engines can reach and index catalog pages. Setting it to `false` can
+send legitimate crawlers to the verification page and interfere with product
+and category indexing.
+
+The exemption recognizes crawler User-Agent strings. Because any bot can claim
+to be Googlebot or another crawler, this is not strong identity verification.
+That spoofing limitation should be handled separately with verified crawler IP
+or DNS validation at the server, firewall, or CDN level—not by disabling search
+crawler access to the catalog.
+
 ## Installation
 
 1. Create a reCAPTCHA v3 key pair for the store domain
@@ -64,9 +82,10 @@ complete license text.
 - This reduces automated initial access; it cannot stop every bot. A bot still
   reaches PHP to receive the check page, and sophisticated bots can execute
   JavaScript or obtain acceptable scores.
-- With crawler exemption disabled, search crawlers can be prevented from
-  indexing catalog pages. With crawler exemption enabled, a bot can spoof a
-  crawler User-Agent. This add-on leaves that policy as an explicit setting.
+- Recognized search crawlers are exempt from the gate by default to protect
+  catalog indexing. This exemption relies on User-Agent matching and can be
+  spoofed; stronger crawler verification belongs at the server, firewall, or
+  CDN level.
 - reCAPTCHA v3 requires JavaScript and communication with Google.
 - Initial non-exempt POST requests are rejected with HTTP 403 because redirecting
   a POST would discard its payload. Add legitimate callback endpoints to the
