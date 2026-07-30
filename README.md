@@ -2,6 +2,18 @@
 
 Compatibility target: Zen Cart 2.x, PHP 8.3 through PHP 8.5.
 
+> [!WARNING]
+> **Experimental software with limited testing:** This add-on has not been
+> comprehensively tested across Zen Cart versions, templates, server
+> configurations, payment modules, webhooks, APIs, crawlers, or accessibility
+> environments. Incorrect configuration or an unforeseen compatibility problem
+> could block legitimate customers, search engines, payment callbacks, shipping
+> integrations, administrators, or other essential traffic. Do not install it
+> directly on a production store. First test it on a complete development copy,
+> verify every checkout and external integration, maintain a current backup, and
+> have immediate file-level access so you can disable or remove it if the catalog
+> becomes inaccessible. Use is at your own risk and without warranty.
+
 This standalone add-on sends a new catalog session to a short reCAPTCHA v3 browser check.
 After Google verifies the `first_visit` action and the score meets the configured
 threshold, the result is stored in the Zen Cart session and the visitor is
