@@ -55,6 +55,47 @@ crawler access to the catalog.
 5. Copy the `includes` directory into the catalog root, preserving paths.
 6. Test on a development copy before enabling it on a live store.
 
+## Trusted external services
+
+Server-to-server services cannot execute reCAPTCHA JavaScript. Their exact
+endpoints must be added to the allowlists in:
+
+`/includes/extra_configures/first_visit_recaptcha.php`
+
+For a standalone script URL such as:
+
+`/webship-zen-cart.php?action=getOrder`
+
+add only its root-relative path to `FVRC_EXEMPT_PATHS`. Do not include the
+domain or query string:
+
+```php
+define('FVRC_EXEMPT_PATHS', [
+    '/ipn_main_handler.php',
+    '/robots.txt',
+    '/sitemap.xml',
+    '/webship-zen-cart.php', // XPS Ship
+]);
+```
+
+For a Zen Cart URL such as:
+
+`/index.php?main_page=trusted_callback`
+
+add only the `main_page` value to `FVRC_EXEMPT_PAGES`:
+
+```php
+define('FVRC_EXEMPT_PAGES', [
+    // Existing entries...
+    'trusted_callback',
+]);
+```
+
+Only allow exact endpoints belonging to trusted shipping, payment, API,
+webhook, monitoring, or order-management services. Allowlisting bypasses this
+reCAPTCHA gate only; it does not authenticate the external service. Every
+allowed endpoint must still validate its own credentials and permissions.
+
 To disable the gate immediately, set:
 
 `define('FVRC_ENABLED', false);`
