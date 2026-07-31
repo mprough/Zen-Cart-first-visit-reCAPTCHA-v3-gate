@@ -49,12 +49,16 @@ define('FVRC_EXEMPT_PAGES', [
     'notify',
 ]);
 
-// Add root-relative script paths used by external services. Matching is exact
-// or by directory prefix when the configured value ends in "/".
+// Trusted standalone endpoints that cannot complete browser reCAPTCHA, such
+// as shipping integrations, payment handlers, APIs, and webhooks. Use exact
+// root-relative paths; do not include the domain, query string, or action.
+// An exemption bypasses only this gate. Each endpoint must still authenticate
+// requests and enforce its own authorization.
 define('FVRC_EXEMPT_PATHS', [
     '/ipn_main_handler.php',
     '/robots.txt',
     '/sitemap.xml',
+    '/webship-zen-cart.php', // XPS Ship: actions such as ?action=getOrder
 ]);
 
 // Create one v3 key pair per hostname in Google's reCAPTCHA console.
