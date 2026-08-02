@@ -76,4 +76,4 @@ if (!$fvrcIsConfigured) {
     }
 }
 
-$breadcrumb->add('Security check');
+$breadcrumb->add('Are you human?');
