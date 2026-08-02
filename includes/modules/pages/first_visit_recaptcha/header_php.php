@@ -76,4 +76,3 @@ if (!$fvrcIsConfigured) {
     }
 }
 
-$breadcrumb->add('Are you human?');
