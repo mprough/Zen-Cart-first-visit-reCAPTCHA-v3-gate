@@ -42,6 +42,27 @@ That spoofing limitation should be handled separately with verified crawler IP
 or DNS validation at the server, firewall, or CDN level—not by disabling search
 crawler access to the catalog.
 
+### Trusted local sitemap crawler
+
+The supplied configuration also permits the XML Sitemaps Generator only when
+both of these values match:
+
+- Source IP: `67.43.13.48`
+- User-Agent containing `XML Sitemaps Generator` or `XML-Sitemaps/1.0`
+
+```php
+define('FVRC_TRUSTED_CRAWLER_PAIRS', [
+    [
+        'ip' => '67.43.13.48',
+        'userAgentRegex' => '~(?:XML Sitemaps Generator|XML-Sitemaps/1\.0)~i',
+    ],
+]);
+```
+
+Requiring both values is narrower than exempting every request originating from
+the web server and safer than trusting the crawler name alone. If the sitemap
+service's source IP changes, update this configuration before its next crawl.
+
 ## Installation
 
 1. Create a reCAPTCHA v3 key pair for the store domain
