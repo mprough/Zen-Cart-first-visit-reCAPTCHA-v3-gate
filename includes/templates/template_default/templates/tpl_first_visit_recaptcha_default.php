@@ -47,11 +47,13 @@ $fvrcActionJson = json_encode(
             <input type="hidden" id="fvrcToken" name="g-recaptcha-response" value="">
 
             <div class="buttonRow back">
-                <button
-                    type="submit"
-                    id="fvrcSubmit"
-                    class="btn btn-primary"
-                >Yes! I'm Human</button>
+                <?php
+                echo zen_image_submit(
+                    BUTTON_IMAGE_CONTINUE,
+                    "Yes! I'm Human",
+                    'id="fvrcSubmit"'
+                );
+                ?>
             </div>
         </form>
 
