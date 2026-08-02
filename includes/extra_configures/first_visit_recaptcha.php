@@ -36,6 +36,16 @@ define(
     '~(?:Googlebot|Google-InspectionTool|bingbot|DuckDuckBot|Applebot|Slurp)~i'
 );
 
+// Trusted crawler pairs require BOTH the exact source IP and a matching
+// User-Agent. This is safer than exempting every request from the server IP or
+// trusting the crawler name alone. Update the IP if the sitemap service moves.
+define('FVRC_TRUSTED_CRAWLER_PAIRS', [
+    [
+        'ip' => '67.43.13.48',
+        'userAgentRegex' => '~(?:XML Sitemaps Generator|XML-Sitemaps/1\.0)~i',
+    ],
+]);
+
 // Add Zen Cart main_page values used by callbacks, APIs, webhooks, health
 // checks, or payment returns that must never be sent through a browser gate.
 define('FVRC_EXEMPT_PAGES', [
