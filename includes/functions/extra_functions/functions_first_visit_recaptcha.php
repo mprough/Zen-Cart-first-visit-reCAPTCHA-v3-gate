@@ -52,6 +52,37 @@ function fvrc_is_exempt_path(string $requestPath): bool
     return false;
 }
 
+function fvrc_is_trusted_crawler_pair(): bool
+{
+    $trustedPairs = defined('FVRC_TRUSTED_CRAWLER_PAIRS')
+        && is_array(FVRC_TRUSTED_CRAWLER_PAIRS)
+        ? FVRC_TRUSTED_CRAWLER_PAIRS
+        : [];
+
+    $remoteIp = (string)($_SERVER['REMOTE_ADDR'] ?? '');
+    $userAgent = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
+
+    foreach ($trustedPairs as $trustedPair) {
+        if (!is_array($trustedPair)) {
+            continue;
+        }
+
+        $trustedIp = trim((string)($trustedPair['ip'] ?? ''));
+        $userAgentRegex = (string)($trustedPair['userAgentRegex'] ?? '');
+
+        if (
+            $trustedIp !== ''
+            && $userAgentRegex !== ''
+            && hash_equals($trustedIp, $remoteIp)
+            && @preg_match($userAgentRegex, $userAgent) === 1
+        ) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
 function fvrc_request_is_exempt(string $currentPageBase): bool
 {
     if (!defined('FVRC_ENABLED') || FVRC_ENABLED !== true || fvrc_session_has_passed()) {
@@ -67,6 +98,10 @@ function fvrc_request_is_exempt(string $currentPageBase): bool
 
     $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?? '/');
     if (fvrc_is_exempt_path($requestPath)) {
+        return true;
+    }
+
+    if (fvrc_is_trusted_crawler_pair()) {
         return true;
     }
 
