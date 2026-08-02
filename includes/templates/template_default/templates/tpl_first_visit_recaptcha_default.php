@@ -25,34 +25,65 @@ $fvrcActionJson = json_encode(
 );
 ?>
 <div class="centerColumn" id="firstVisitRecaptcha">
-    <h1 id="firstVisitRecaptchaHeading">Checking your browser</h1>
+    <h1 id="firstVisitRecaptchaHeading">Are you human?</h1>
 
     <?php if ($fvrcError !== '') { ?>
-        <div class="messageStackError">
+        <div class="messageStackError" role="alert">
             <?php echo htmlspecialchars($fvrcError, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); ?>
         </div>
     <?php } ?>
 
     <?php if ($fvrcIsConfigured) { ?>
-        <p id="fvrcStatus">Please wait while we verify this visit.</p>
+        <fieldset id="firstVisitRecaptchaCheck">
+            <legend>Quick security check</legend>
 
-        <form
-            id="fvrcForm"
-            method="post"
-            action="<?php echo zen_href_link(FVRC_PAGE, 'action=verify', 'SSL'); ?>"
-        >
-            <input
-                type="hidden"
-                name="securityToken"
-                value="<?php echo htmlspecialchars($_SESSION['securityToken'], ENT_QUOTES, 'UTF-8'); ?>"
+            <div class="information">
+                <p>
+                    To protect our customers and store from automated traffic,
+                    please confirm that you are a real person.
+                </p>
+                <p>
+                    Select <strong>Yes, continue to the store</strong> below.
+                    Verification normally takes only a moment, and then you will
+                    automatically continue to the page you requested.
+                </p>
+            </div>
+
+            <p id="fvrcStatus" class="alert" role="status" aria-live="polite">
+                Ready when you are.
+            </p>
+
+            <form
+                id="fvrcForm"
+                method="post"
+                action="<?php echo zen_href_link(FVRC_PAGE, 'action=verify', 'SSL'); ?>"
             >
-            <input type="hidden" id="fvrcToken" name="g-recaptcha-response" value="">
-            <button type="button" id="fvrcRetry">Try again</button>
-        </form>
+                <input
+                    type="hidden"
+                    name="securityToken"
+                    value="<?php echo htmlspecialchars($_SESSION['securityToken'], ENT_QUOTES, 'UTF-8'); ?>"
+                >
+                <input type="hidden" id="fvrcToken" name="g-recaptcha-response" value="">
 
-        <noscript>
-            <p>JavaScript must be enabled to complete this security check.</p>
-        </noscript>
+                <div class="buttonRow forward">
+                    <?php
+                    echo zen_image_submit(
+                        BUTTON_IMAGE_CONTINUE,
+                        'Yes, continue to the store',
+                        'id="fvrcSubmit"'
+                    );
+                    ?>
+                </div>
+            </form>
+
+            <br class="clearBoth">
+
+            <noscript>
+                <div class="messageStackError" role="alert">
+                    JavaScript must be enabled to complete this security check.
+                </div>
+            </noscript>
+        </fieldset>
 
         <p class="smallText">
             This site is protected by reCAPTCHA and the Google
@@ -73,35 +104,44 @@ $fvrcActionJson = json_encode(
             const actionName = <?php echo $fvrcActionJson; ?>;
             const form = document.getElementById('fvrcForm');
             const token = document.getElementById('fvrcToken');
-            const retry = document.getElementById('fvrcRetry');
+            const submitButton = document.getElementById('fvrcSubmit');
             const status = document.getElementById('fvrcStatus');
             let submitting = false;
 
             const verify = () => {
-                if (submitting || typeof grecaptcha === 'undefined') {
+                if (submitting) {
                     return;
                 }
 
-                retry.disabled = true;
-                status.textContent = 'Please wait while we verify this visit.';
+                if (typeof grecaptcha === 'undefined') {
+                    status.textContent =
+                        'The security check is still loading. Please try again in a moment.';
+                    return;
+                }
+
+                submitting = true;
+                submitButton.disabled = true;
+                status.textContent = 'Verifying that you are human. Please wait…';
 
                 grecaptcha.ready(() => {
                     grecaptcha.execute(siteKey, {action: actionName})
                         .then((responseToken) => {
-                            submitting = true;
                             token.value = responseToken;
                             form.submit();
                         })
                         .catch(() => {
-                            retry.disabled = false;
+                            submitting = false;
+                            submitButton.disabled = false;
                             status.textContent =
-                                'The security check did not load. Please try again.';
+                                'The security check did not load. Please select Continue to try again.';
                         });
                 });
             };
 
-            retry.addEventListener('click', verify);
-            verify();
+            form.addEventListener('submit', (event) => {
+                event.preventDefault();
+                verify();
+            });
         })();
         </script>
     <?php } ?>
