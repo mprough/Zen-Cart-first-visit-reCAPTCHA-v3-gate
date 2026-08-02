@@ -37,12 +37,12 @@ define(
 );
 
 // Trusted crawler pairs require BOTH the exact source IP and a matching
-// User-Agent. This is safer than exempting every request from the server IP or
-// trusting the crawler name alone. Update the IP if the sitemap service moves.
+// User-Agent. Replace these fictional example values with those shown in your
+// own server logs. 192.0.2.10 is a reserved documentation address.
 define('FVRC_TRUSTED_CRAWLER_PAIRS', [
     [
-        'ip' => '67.43.13.48',
-        'userAgentRegex' => '~(?:XML Sitemaps Generator|XML-Sitemaps/1\.0)~i',
+        'ip' => '192.0.2.10',
+        'userAgentRegex' => '~Example Sitemap Crawler~i',
     ],
 ]);
 
