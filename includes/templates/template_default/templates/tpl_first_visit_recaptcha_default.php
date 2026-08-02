@@ -34,56 +34,38 @@ $fvrcActionJson = json_encode(
     <?php } ?>
 
     <?php if ($fvrcIsConfigured) { ?>
-        <fieldset id="firstVisitRecaptchaCheck">
-            <legend>Quick security check</legend>
-
-            <div class="information">
-                <p>
-                    To protect our customers and store from automated traffic,
-                    please confirm that you are a real person.
-                </p>
-                <p>
-                    Select <strong>Yes, continue to the store</strong> below.
-                    Verification normally takes only a moment, and then you will
-                    automatically continue to the page you requested.
-                </p>
-            </div>
-
-            <p id="fvrcStatus" class="alert" role="status" aria-live="polite">
-                Ready when you are.
-            </p>
-
-            <form
-                id="fvrcForm"
-                method="post"
-                action="<?php echo zen_href_link(FVRC_PAGE, 'action=verify', 'SSL'); ?>"
+        <form
+            id="fvrcForm"
+            method="post"
+            action="<?php echo zen_href_link(FVRC_PAGE, 'action=verify', 'SSL'); ?>"
+        >
+            <input
+                type="hidden"
+                name="securityToken"
+                value="<?php echo htmlspecialchars($_SESSION['securityToken'], ENT_QUOTES, 'UTF-8'); ?>"
             >
-                <input
-                    type="hidden"
-                    name="securityToken"
-                    value="<?php echo htmlspecialchars($_SESSION['securityToken'], ENT_QUOTES, 'UTF-8'); ?>"
-                >
-                <input type="hidden" id="fvrcToken" name="g-recaptcha-response" value="">
+            <input type="hidden" id="fvrcToken" name="g-recaptcha-response" value="">
 
-                <div class="buttonRow forward">
-                    <?php
-                    echo zen_image_submit(
-                        BUTTON_IMAGE_CONTINUE,
-                        'Yes, continue to the store',
-                        'id="fvrcSubmit"'
-                    );
-                    ?>
-                </div>
-            </form>
+            <div class="buttonRow back">
+                <?php
+                echo zen_image_submit(
+                    BUTTON_IMAGE_CONTINUE,
+                    "Yes! I'm Human",
+                    'id="fvrcSubmit"'
+                );
+                ?>
+            </div>
+        </form>
 
-            <br class="clearBoth">
+        <br class="clearBoth">
 
-            <noscript>
-                <div class="messageStackError" role="alert">
-                    JavaScript must be enabled to complete this security check.
-                </div>
-            </noscript>
-        </fieldset>
+        <p id="fvrcStatus" class="alert" role="status" aria-live="polite"></p>
+
+        <noscript>
+            <div class="messageStackError" role="alert">
+                JavaScript must be enabled to complete this security check.
+            </div>
+        </noscript>
 
         <p class="smallText">
             This site is protected by reCAPTCHA and the Google
@@ -133,7 +115,7 @@ $fvrcActionJson = json_encode(
                             submitting = false;
                             submitButton.disabled = false;
                             status.textContent =
-                                'The security check did not load. Please select Continue to try again.';
+                                "The security check did not load. Please select Yes! I'm Human to try again.";
                         });
                 });
             };
