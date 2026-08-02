@@ -25,7 +25,9 @@ $fvrcActionJson = json_encode(
 );
 ?>
 <div class="centerColumn" id="firstVisitRecaptcha">
-    <h1 id="firstVisitRecaptchaHeading">Are you human?</h1>
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title" id="firstVisitRecaptchaHeading">Are you human?</h1>
 
     <?php if ($fvrcError !== '') { ?>
         <div class="messageStackError" role="alert">
@@ -126,5 +128,7 @@ $fvrcActionJson = json_encode(
             });
         })();
         </script>
-    <?php } ?>
+            <?php } ?>
+        </div>
+    </div>
 </div>
