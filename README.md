@@ -44,24 +44,31 @@ crawler access to the catalog.
 
 ### Trusted local sitemap crawler
 
-The supplied configuration also permits the XML Sitemaps Generator only when
-both of these values match:
+A local or remote sitemap service can be exempted only when both its source IP
+and User-Agent match. The values below are fictional examples:
 
-- Source IP: `67.43.13.48`
-- User-Agent containing `XML Sitemaps Generator` or `XML-Sitemaps/1.0`
+- Example host: `crawler.example.net`
+- Example source IP: `192.0.2.10`
+- Example User-Agent: `Example Sitemap Crawler`
+
+`192.0.2.10` is reserved for documentation and will not identify a real
+server. Replace the example IP and User-Agent with the values shown in your own
+server logs:
 
 ```php
 define('FVRC_TRUSTED_CRAWLER_PAIRS', [
     [
-        'ip' => '67.43.13.48',
-        'userAgentRegex' => '~(?:XML Sitemaps Generator|XML-Sitemaps/1\.0)~i',
+        'ip' => '192.0.2.10',
+        'userAgentRegex' => '~Example Sitemap Crawler~i',
     ],
 ]);
 ```
 
-Requiring both values is narrower than exempting every request originating from
-the web server and safer than trusting the crawler name alone. If the sitemap
-service's source IP changes, update this configuration before its next crawl.
+The hostname is shown only to help identify the service; the plugin currently
+matches the source IP and User-Agent. Requiring both values is narrower than
+exempting every request originating from the web server and safer than trusting
+the crawler name alone. If either value changes, update the configuration before
+the service's next crawl.
 
 ## Installation
 
